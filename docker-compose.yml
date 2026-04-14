@@ -1,0 +1,36 @@
+services:
+  app:
+    image: php:8.2-cli
+    container_name: fams_app
+    working_dir: /var/www
+    volumes:
+      - ./backend:/var/www
+    command: tail -f /dev/null
+
+  db:
+    image: postgres:16
+    container_name: fams_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fams
+      POSTGRES_USER: fams_user
+      POSTGRES_PASSWORD: fams_password
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: fams_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@fams.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5051:80"
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
